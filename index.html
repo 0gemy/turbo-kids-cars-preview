@@ -129,7 +129,7 @@ function mountLights(m){
    [-1,1].forEach(function(sx){
     var c=src.clone(true);
     var b0=new THREE.Box3().setFromObject(c),s0=b0.getSize(new THREE.Vector3());
-    var s=(w*(slot==="head"?.19:.17))/Math.max(.001,s0.x);
+    var s=(w*(slot==="head"?.22:.19))/Math.max(.001,s0.x);
     c.scale.set(sx*s,s,s);
     var b1=new THREE.Box3().setFromObject(c);
     var py=bb.min.y+h*(slot==="head"?.34:.38);
