@@ -8,6 +8,9 @@ header{padding:14px 16px 6px;text-align:center}h1{font-size:18px;margin:0}header
 .tier{flex:1;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:14px;padding:8px;font:inherit;font-size:13px;display:flex;flex-direction:column;gap:2px;align-items:center}
 .tier.on{border-color:var(--cy);color:#fff;box-shadow:0 0 0 1px var(--cy) inset}
 .tier small{font-size:10px;opacity:.8}
+.tier .ic{display:flex;width:20px;height:20px;color:#7dd3fc;margin-bottom:1px}
+.tier.on .ic{color:#22d3ee}
+.tier .ic svg{width:20px;height:20px;display:block}
 .stage{position:relative;margin:0 12px;height:46vh;min-height:240px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#16405f,#08131f 72%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .nm{position:absolute;top:10px;right:14px;text-align:right}.nm b{display:block;font-size:16px}.nm small{color:var(--mut);font-size:11px}
@@ -20,10 +23,17 @@ header{padding:14px 16px 6px;text-align:center}h1{font-size:18px;margin:0}header
 footer{padding:6px 16px 22px;color:var(--mut);font-size:11px;line-height:1.6}
 footer a{color:var(--cy)}
 .load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px}
+.ads{padding:2px 14px 10px;display:flex;flex-direction:column;gap:7px}
+.adr{display:flex;align-items:center;gap:7px;overflow-x:auto}
+.adr>span{font-size:11px;color:var(--mut);min-width:74px}
+.chip{border:1px solid #16344c;background:#08131f;color:#9fc4dc;border-radius:11px;padding:7px 11px;font-size:11px;white-space:nowrap}
+.chip.on{border-color:var(--cy);background:#0d2a3d;color:#eafaff;box-shadow:0 0 0 1px var(--cy) inset}
+.chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px;vertical-align:middle}
 </style></head><body>
 <header><h1>السيارات الجديدة في TURBO KIDS</h1><small>اسحب العربية لتدويرها · اختار من الشريط تحت</small></header>
 <div class="tiers" id="tiers"></div>
 <div class="stage"><canvas id="cv"></canvas><div class="nm"><b id="nm">—</b><small id="cl">—</small></div><div class="pr" id="pr"></div><div class="load" id="load">جاري التحميل…</div></div>
+<div class="ads" id="ads"></div>
 <div class="rail" id="rail"></div>
 <footer>مصادر الموديلات (كلها CC0 ومجانية للاستخدام التجاري):<br>
 Kenney Car Kit - <a href="https://kenney.nl/assets/car-kit">kenney.nl/assets/car-kit</a> · Kenney Toy Car Kit - <a href="https://kenney.nl/assets/toy-car-kit">kenney.nl/assets/toy-car-kit</a> · Quaternius Cars - <a href="https://quaternius.com/packs/cars.html">quaternius.com/packs/cars.html</a><br>
@@ -59,7 +69,11 @@ var CARS=[
  {n:"أوريون SUV",p:2500,t:"c",u:HF+"engine/cars__SUV/cars__SUV.glb",img:HF+"thumbs/cars__SUV.webp",cls:"SUV"},
  {n:"أوريون تاكسي",p:2700,t:"c",u:HF+"engine/cars__Taxi/cars__Taxi.glb",img:HF+"thumbs/cars__Taxi.webp",cls:"تاكسي"},
  {n:"أوريون كوب",p:3000,t:"c",u:HF+"engine/cars__Cop/cars__Cop.glb",img:HF+"thumbs/cars__Cop.webp",cls:"كوبي"}];
-var TIERS=[{id:"b",n:"🆓 توي"},{id:"a",n:"⭐ سبورت"},{id:"c",n:"💎 بريميوم"}];
+var IC={
+ b:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.6 10.6l1.7-3.4A2.4 2.4 0 0 1 8.5 5.9h7a2.4 2.4 0 0 1 2.2 1.3l1.7 3.4H20a1.4 1.4 0 0 1 1.4 1.4v3.6A1.4 1.4 0 0 1 20 17h-1a2.6 2.6 0 0 1-5 0H10a2.6 2.6 0 0 1-5 0H4a1.4 1.4 0 0 1-1.4-1.4V12A1.4 1.4 0 0 1 4 10.6h.6zm2.5 0h9.8l-1.2-2.3H8.3L7.1 10.6z"/></svg>',
+ a:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.2 3.2a1.2 1.2 0 0 1 1.2 1.2v.9h9.1a1.2 1.2 0 0 1 1 1.9L15.4 9.7l2.1 2.5a1.2 1.2 0 0 1-1 1.9H7.4V19a1.2 1.2 0 1 1-2.4 0V4.4a1.2 1.2 0 0 1 1.2-1.2zm1.2 3.3v4.9h6.5l-1.2-1.5 1.2-1.5H7.4z"/></svg>',
+ c:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 7.6a1 1 0 0 1 1.5-.9l3.1 2 3.6-4.3a1 1 0 0 1 1.6 0l3.6 4.3 3.1-2a1 1 0 0 1 1.5.9l-1.5 8.9a1.2 1.2 0 0 1-1.2 1H5.9a1.2 1.2 0 0 1-1.2-1L3.2 7.6z"/></svg>'};
+var TIERS=[{id:"b",n:"توي"},{id:"a",n:"سبورت"},{id:"c",n:"بريميوم"}];
 var S={scene:new THREE.Scene(),cache:{},tier:"b",sel:0,spin:0};
 S.scene.background=null;
 S.scene.add(new THREE.HemisphereLight(0xffffff,0x27435f,.9));
@@ -71,17 +85,65 @@ var CAM=new THREE.PerspectiveCamera(32,1.4,.1,200);
 var plat=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.8,.12,56),new THREE.MeshStandardMaterial({color:0x123a5c,metalness:.5,roughness:.35}));plat.position.y=-.07;S.scene.add(plat);
 var ring=new THREE.Mesh(new THREE.TorusGeometry(2.65,.035,8,64),new THREE.MeshBasicMaterial({color:0x22d3ee}));ring.rotation.x=Math.PI/2;S.scene.add(ring);
 var MDL=null,L=new THREE.GLTFLoader();
+var EQ={head:"",tail:""};
+var LDEF=[
+ {id:"hl_w",slot:"head",n:"LED بيضاء",c:0xfff4dc,e:0xfff1c8,i:2.4,shape:"bar",dot:"#fff6e0"},
+ {id:"hl_h",slot:"head",n:"هالوجين",c:0xffe9c4,e:0xffd79a,i:1.9,shape:"round",dot:"#ffd79a"},
+ {id:"hl_x",slot:"head",n:"زينون",c:0xeaf4ff,e:0xd6ebff,i:2.6,shape:"bar",dot:"#d6ebff"},
+ {id:"tl_r",slot:"tail",n:"حمراء",c:0xd81b26,e:0xff2a2a,i:2.2,shape:"bar",dot:"#ff2a2a"},
+ {id:"tl_s",slot:"tail",n:"مدخّنة",c:0x2a0d10,e:0xff3030,i:2.8,shape:"bar",dot:"#7f1d1d"},
+ {id:"tl_a",slot:"tail",n:"حمراء/كهرماني",c:0xd81b26,e:0xff2a2a,i:2.2,shape:"bar",amber:1,dot:"#ffa21a"}];
+var GT=null;
+function glowTex(){if(GT)return GT;var c=document.createElement("canvas");c.width=c.height=64;var g=c.getContext("2d");
+ var r=g.createRadialGradient(32,32,1,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.35,"rgba(255,255,255,.55)");r.addColorStop(1,"rgba(255,255,255,0)");
+ g.fillStyle=r;g.fillRect(0,0,64,64);GT=new THREE.CanvasTexture(c);return GT}
+function glow(col,size,x,y,z){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:col,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+ sp.scale.set(size,size,1);sp.position.set(x,y,z);return sp}
+function mountLights(m){
+ if(!EQ.head&&!EQ.tail)return;
+ var bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
+ var w=sz.x,h=sz.y,l=sz.z,x=w*.27,y=bb.min.y+h*.42,yT=bb.min.y+h*.47;
+ ["head","tail"].forEach(function(slot){
+  var id=EQ[slot];if(!id)return;
+  var def=null;LDEF.forEach(function(d){if(d.id===id)def=d});if(!def)return;
+  var front=slot==="head",z=front?bb.min.z+l*.05:bb.max.z-l*.05;
+  var mat=new THREE.MeshStandardMaterial({color:def.c,emissive:def.e,emissiveIntensity:def.i,roughness:.28,metalness:.1});
+  [-1,1].forEach(function(sx){
+   if(def.shape==="round"){var cy=new THREE.Mesh(new THREE.CylinderGeometry(w*.075,w*.075,.05,18),mat);cy.rotation.x=Math.PI/2;cy.position.set(sx*x,y,z);m.add(cy);
+    m.add(glow(def.e,w*.40,sx*x,y,z+(front?-.03:.03)));}
+   else{var bar=new THREE.Mesh(new THREE.BoxGeometry(w*.30,h*.10,.06),mat);bar.position.set(sx*x,front?y:yT,z);m.add(bar);
+    if(def.amber){var am=new THREE.Mesh(new THREE.BoxGeometry(w*.08,h*.09,.065),new THREE.MeshStandardMaterial({color:0xd97706,emissive:0xffa21a,emissiveIntensity:1.8,roughness:.3}));am.position.set(sx*(x+w*.19),yT,z);m.add(am)}
+    m.add(glow(def.e,w*(front?.52:.58),sx*x,front?y:yT,z+(front?-.04:.04)));}
+  });
+  if(slot==="tail"&&def.shape!=="round"){var st=new THREE.Mesh(new THREE.BoxGeometry(w*.16,h*.05,.05),mat);st.position.set(0,yT,bb.max.z-l*.05);m.add(st)}
+ });
+}
+function ads(){var box=document.getElementById("ads");if(!box)return;
+ box.innerHTML=["head","tail"].map(function(slot){
+  var label=slot==="head"?"أنوار أمامية":"فوانيس خلفية";
+  var chips='<button class="chip'+(EQ[slot]?"":" on")+'" data-slot="'+slot+'" data-id="">بدون</button>';
+  LDEF.forEach(function(d){if(d.slot!==slot)return;
+   chips+='<button class="chip'+(EQ[slot]===d.id?" on":"")+'" data-slot="'+slot+'" data-id="'+d.id+'">'+d.n+'<i class="dot" style="background:'+d.dot+'"></i></button>'});
+  return '<div class="adr"><span>'+label+'</span>'+chips+'</div>';
+ }).join("");
+ box.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){
+  EQ[b.dataset.slot]=b.dataset.id;ads();
+  if(MDL){var keep=MDL.rotation.y;var g=MDL.children[0];while(MDL.children.length)MDL.remove(MDL.children[0]);MDL.add(g);mountLights(MDL);MDL.rotation.y=keep}
+ }});
+}
 function fit(m,asp){var b=new THREE.Box3().setFromObject(m);var sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
  var dist=(sz.length()/2)/Math.sin(CAM.fov*Math.PI/360)/Math.min(1,asp)*1.16;CAM.aspect=asp;CAM.updateProjectionMatrix();
  CAM.position.copy(c).add(new THREE.Vector3(-.62,.30,-1).normalize().multiplyScalar(dist));CAM.lookAt(c.x,c.y+.05,c.z)}
-function show(i){S.sel=i;var c=CARS[i];document.getElementById("nm").textContent=c.n;document.getElementById("cl").textContent=c.cls||"";
+var TOK=0,CUR=null;
+function clearModel(){if(CUR){S.scene.remove(CUR);CUR.traverse(function(o){if(o.isMesh&&o.geometry)o.geometry.dispose()});CUR=null}MDL=null}
+function show(i){var tok=++TOK;S.sel=i;var c=CARS[i];document.getElementById("nm").textContent=c.n;document.getElementById("cl").textContent=c.cls||"";
  document.getElementById("pr").textContent=c.p?(c.p+" 💎"):"مجانية";
- if(MDL){S.scene.remove(MDL);MDL=null}
+ clearModel();
  if(!c.u){return}
- L.load(c.u,function(g){var root=g.scene;root.traverse(function(o){if(o.isMesh){o.castShadow=true;if(o.material&&o.material.map)o.material.map.encoding=THREE.sRGBEncoding}});
+ L.load(c.u,function(g){if(tok!==TOK)return;var root=g.scene;root.traverse(function(o){if(o.isMesh){o.castShadow=true;if(o.material&&o.material.map)o.material.map.encoding=THREE.sRGBEncoding}});
   var bb=new THREE.Box3().setFromObject(root),sz=bb.getSize(new THREE.Vector3()),s=3.9/sz.z;
   root.scale.setScalar(s);root.position.set(-(bb.min.x+sz.x/2)*s,-bb.min.y*s,-(bb.min.z+sz.z/2)*s);
-  MDL=new THREE.Group();MDL.add(root);MDL.rotation.y=0;S.scene.add(MDL);
+  clearModel();MDL=new THREE.Group();CUR=MDL;MDL.add(root);MDL.rotation.y=0;S.scene.add(MDL);mountLights(MDL);
   document.getElementById("load").style.display="none";fit(MDL,cv.clientWidth/Math.max(1,cv.clientHeight));draw();},
   undefined,function(){document.getElementById("load").textContent="تعذر تحميل الموديل"});
 }
@@ -106,12 +168,12 @@ function rail(){var box=document.getElementById("rail");box.innerHTML="";
   b.onclick=function(){show(i);rail()};box.appendChild(b);if(!TH[i]&&!c.img)mkThumb(i)});setTimeout(pump,300)}
 function tiers(){var box=document.getElementById("tiers");box.innerHTML="";
  TIERS.forEach(function(t){var b=document.createElement("button");b.className="tier"+(t.id===S.tier?" on":"");
-  var n=CARS.filter(function(c){return c.t===t.id}).length;b.innerHTML="<b>"+t.n+"</b><small>"+n+" عربية</small>";
+  var n=CARS.filter(function(c){return c.t===t.id}).length;b.innerHTML='<span class="ic">'+IC[t.id]+'</span><b>'+t.n+'</b><small>'+n+' عربية</small>';
   b.onclick=function(){S.tier=t.id;var f=CARS.findIndex(function(c){return c.t===t.id});show(f);tiers();rail()};box.appendChild(b)})}
 function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);if(MDL)fit(MDL,w/h)}
 window.addEventListener("resize",size);
 cv.onpointerdown=function(e){S.drag=1;S.lx=e.clientX};
 cv.onpointermove=function(e){if(!S.drag)return;S.spin+=(e.clientX-S.lx)*.012;S.lx=e.clientX};
 cv.onpointerup=function(){S.drag=0};cv.onpointercancel=function(){S.drag=0};
-tiers();rail();show(0);setTimeout(size,60);
+tiers();rail();ads();show(0);setTimeout(size,60);
 </script></body></html>
